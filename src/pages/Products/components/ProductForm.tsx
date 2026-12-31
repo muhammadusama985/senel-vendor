@@ -32,6 +32,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   const [formData, setFormData] = useState<ProductFormData>({
     title: '',
+    titleML: { en: '', de: '', tr: '' },
     description: '',
     descriptionImages: [],
     categoryId: '',
@@ -121,9 +122,16 @@ export const ProductForm: React.FC<ProductFormProps> = ({
         (Array.isArray(incoming.descriptionImages) && incoming.descriptionImages) ||
         (Array.isArray(incoming.descriptionImagesML?.en) && incoming.descriptionImagesML.en) ||
         [];
+      const incomingTitleML = {
+        en: incoming.titleML?.en || incoming.title || '',
+        de: incoming.titleML?.de || '',
+        tr: incoming.titleML?.tr || '',
+      };
       setFormData(prev => ({
         ...prev,
         ...incoming,
+        title: incomingTitleML.en,
+        titleML: incomingTitleML,
         descriptionImages,
       }));
     }
@@ -150,7 +158,8 @@ export const ProductForm: React.FC<ProductFormProps> = ({
 
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    const numericValue = parseFloat(value) || 0;
+    const cleaned = value.replace(/^0+(?=\d)/, '');
+    const numericValue = cleaned === '' ? 0 : (parseFloat(cleaned) || 0);
     setFormData(prev => {
       if (name === 'stockQty') {
         if (prev.hasVariants) {
@@ -301,8 +310,15 @@ export const ProductForm: React.FC<ProductFormProps> = ({
       ? variantStockSum
       : Number(formData.stockQty) || 0;
 
+    const titleML = {
+      en: (formData.titleML?.en || formData.title || '').trim(),
+      de: (formData.titleML?.de || '').trim(),
+      tr: (formData.titleML?.tr || '').trim(),
+    };
     await onSubmit({
       ...formData,
+      title: titleML.en || formData.title,
+      titleML,
       stockQty: submittedStockQty,
       // Stock is owned by the per-combination variant entries the composer
       // produces; for non-variant products stockQty on the variant is
@@ -333,17 +349,62 @@ export const ProductForm: React.FC<ProductFormProps> = ({
           <div style={{ marginBottom: '2rem' }}>
           <h3 style={{ color: colors.text, marginBottom: '1rem' }}>{t('basicInformation')}</h3>
 
-            <div style={{ marginBottom: '1rem' }}>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
-                {t('product')} {t('titleLabel')} *
-              </label>
-              <input
-                type="text"
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                style={inputStyle}
-              />
+            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '0.75rem', marginBottom: '1rem' }}>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
+                  {t('product')} {t('titleLabel')} (EN) *
+                </label>
+                <input
+                  type="text"
+                  name="title"
+                  value={formData.titleML?.en ?? formData.title}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      title: val,
+                      titleML: { en: val, de: prev.titleML?.de || '', tr: prev.titleML?.tr || '' },
+                    }));
+                  }}
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
+                  {t('titleLabel')} (DE)
+                </label>
+                <input
+                  type="text"
+                  value={formData.titleML?.de || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      titleML: { en: prev.titleML?.en || prev.title || '', de: val, tr: prev.titleML?.tr || '' },
+                    }));
+                  }}
+                  placeholder="Deutsch"
+                  style={inputStyle}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
+                  {t('titleLabel')} (TR)
+                </label>
+                <input
+                  type="text"
+                  value={formData.titleML?.tr || ''}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setFormData((prev) => ({
+                      ...prev,
+                      titleML: { en: prev.titleML?.en || prev.title || '', de: prev.titleML?.de || '', tr: val },
+                    }));
+                  }}
+                  placeholder="Türkçe"
+                  style={inputStyle}
+                />
+              </div>
             </div>
 
             <div style={{ marginBottom: '1rem' }}>
@@ -384,6 +445,9 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 >
                   {uploadingDescImg ? 'Uploading...' : 'Upload description images'}
                 </button>
+                <p style={{ margin: '0.35rem 0 0', fontSize: '0.8rem', color: colors.textMuted }}>
+                  Optional: images uploaded here appear in the product description section, separate from the main product gallery.
+                </p>
               </div>
               {/* Standalone description image preview grid (NOT inside the
                   rich text editor). Each tile shows which image is attached
@@ -736,7 +800,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
               border: `1px solid ${colors.border}`,
             }}
           >
-            <h3 style={{ color: colors.text, marginBottom: '1rem' }}>{t('product')} {t('attachments', 'Images')}</h3>
+            <h3 style={{ color: colors.text, marginBottom: '1rem' }}>Main Product Images</h3>
 
             <div
   style={{
@@ -764,7 +828,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
                 color: colors.text,
               }}
             >
-            <strong>{t('attachments', 'Images')}: {formData.imageUrls.length}</strong>
+            <strong>Uploaded Images: {formData.imageUrls.length}</strong>
             </div>
 
             {formData.imageUrls.length > 0 && (

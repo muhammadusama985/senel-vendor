@@ -65,6 +65,7 @@ const normalizeImageUrls = (value: unknown): string[] => {
 const normalizeProduct = (product: any): Product => ({
   ...product,
   title: asCleanString(product?.title),
+  titleML: product?.titleML ? { en: asCleanString(product.titleML.en || product.title), de: asCleanString(product.titleML.de), tr: asCleanString(product.titleML.tr) } : undefined,
   description: asCleanString(product?.description),
   country: asCleanString(product?.country),
   imageUrls: normalizeImageUrls(product?.imageUrls),

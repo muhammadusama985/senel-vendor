@@ -14,6 +14,7 @@ export interface Product {
   _id: string;
   vendorId: string;
   title: string;
+  titleML?: { en?: string; de?: string; tr?: string };
   slug: string;
   description: string;
   /**
@@ -69,6 +70,7 @@ export interface Product {
 
 export interface ProductFormData {
   title: string;
+  titleML?: { en: string; de: string; tr: string };
   description: string;
   /**
    * Image URLs embedded in the description. Stored as a separate array
