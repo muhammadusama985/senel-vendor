@@ -12,7 +12,7 @@ export const ResetPassword: React.FC = () => {
   const location = useLocation();
   const { colors } = useTheme();
   const { t } = useI18n();
-  const email = location.state?.email || '';
+  const [email, setEmail] = useState<string>(location.state?.email || '');
 
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -37,6 +37,7 @@ export const ResetPassword: React.FC = () => {
 
     // Per-field client validation. Only the offending placeholder gets a red border.
     const localErrors: Record<string, string> = {};
+    if (!email.trim()) localErrors.email = t('authEmailRequired') || 'Email is required';
     if (!otp.trim()) localErrors.otp = t('authResetCodeRequired') || 'Verification code is required';
     if (!newPassword) {
       localErrors.newPassword = t('authPasswordRequired') || 'New password is required';

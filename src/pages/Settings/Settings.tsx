@@ -463,7 +463,7 @@ export const Settings: React.FC = () => {
               <h4 style={{ color: colors.text, marginBottom: '1rem' }}>{t('changePassword')}</h4>
 
               <button
-                onClick={() => window.location.href = '/reset-password'}
+                onClick={() => window.location.href = '/forgot-password'}
                 style={{
                   backgroundColor: colors.accentBlue,
                   color: 'white',
