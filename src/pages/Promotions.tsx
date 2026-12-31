@@ -23,11 +23,11 @@ interface CouponItem {
 interface CouponFormState {
   code: string;
   discountType: DiscountType;
-  value: number;
-  minSubtotal: number;
-  maxDiscount: number;
-  usageLimitTotal: number;
-  usageLimitPerUser: number;
+  value: number | '';
+  minSubtotal: number | '';
+  maxDiscount: number | '';
+  usageLimitTotal: number | '';
+  usageLimitPerUser: number | '';
   startsAt: string;
   endsAt: string;
   isActive: boolean;
@@ -36,11 +36,11 @@ interface CouponFormState {
 const defaultForm: CouponFormState = {
   code: '',
   discountType: 'percent',
-  value: 0,
-  minSubtotal: 0,
-  maxDiscount: 0,
-  usageLimitTotal: 0,
-  usageLimitPerUser: 0,
+  value: '',
+  minSubtotal: '',
+  maxDiscount: '',
+  usageLimitTotal: '',
+  usageLimitPerUser: '',
   startsAt: '',
   endsAt: '',
   isActive: true,
@@ -101,9 +101,12 @@ export const Promotions: React.FC = () => {
   const validateForm = (): string | null => {
     if (!form.code.trim()) return 'Code is required';
     if (form.code.trim().length < 3) return 'Code must be at least 3 characters';
-    if (form.value <= 0) return 'Discount value must be greater than 0';
-    if (form.discountType === 'percent' && form.value > 100) return 'Percent discount cannot exceed 100';
-    if (form.minSubtotal < 0 || form.maxDiscount < 0) return 'Amounts cannot be negative';
+    const numVal = Number(form.value || 0);
+    const numMinSub = Number(form.minSubtotal || 0);
+    const numMaxDisc = Number(form.maxDiscount || 0);
+    if (numVal <= 0) return 'Discount value must be greater than 0';
+    if (form.discountType === 'percent' && numVal > 100) return 'Percent discount cannot exceed 100';
+    if (numMinSub < 0 || numMaxDisc < 0) return 'Amounts cannot be negative';
     return null;
   };
 
@@ -333,7 +336,7 @@ export const Promotions: React.FC = () => {
                   type="number"
                   placeholder="10"
                   value={form.value}
-                  onChange={(e) => setForm({ ...form, value: Number(e.target.value) })}
+                  onChange={(e) => { const raw = e.target.value.replace(/^0+(?=\d)/, ''); setForm({ ...form, value: raw === '' ? '' : Number(raw) }); }}
                   style={fieldStyle}
                 />
               </div>
@@ -343,7 +346,7 @@ export const Promotions: React.FC = () => {
                   type="number"
                   placeholder="0"
                   value={form.minSubtotal}
-                  onChange={(e) => setForm({ ...form, minSubtotal: Number(e.target.value) })}
+                  onChange={(e) => { const raw = e.target.value.replace(/^0+(?=\d)/, ''); setForm({ ...form, minSubtotal: raw === '' ? '' : Number(raw) }); }}
                   style={fieldStyle}
                 />
               </div>
@@ -353,7 +356,7 @@ export const Promotions: React.FC = () => {
                   type="number"
                   placeholder="0"
                   value={form.maxDiscount}
-                  onChange={(e) => setForm({ ...form, maxDiscount: Number(e.target.value) })}
+                  onChange={(e) => { const raw = e.target.value.replace(/^0+(?=\d)/, ''); setForm({ ...form, maxDiscount: raw === '' ? '' : Number(raw) }); }}
                   style={fieldStyle}
                 />
               </div>
@@ -364,7 +367,7 @@ export const Promotions: React.FC = () => {
                     type="number"
                     placeholder="0"
                     value={form.usageLimitTotal}
-                    onChange={(e) => setForm({ ...form, usageLimitTotal: Number(e.target.value) })}
+                    onChange={(e) => { const raw = e.target.value.replace(/^0+(?=\d)/, ''); setForm({ ...form, usageLimitTotal: raw === '' ? '' : Number(raw) }); }}
                     style={fieldStyle}
                   />
                 </div>
@@ -374,7 +377,7 @@ export const Promotions: React.FC = () => {
                     type="number"
                     placeholder="0"
                     value={form.usageLimitPerUser}
-                    onChange={(e) => setForm({ ...form, usageLimitPerUser: Number(e.target.value) })}
+                    onChange={(e) => { const raw = e.target.value.replace(/^0+(?=\d)/, ''); setForm({ ...form, usageLimitPerUser: raw === '' ? '' : Number(raw) }); }}
                     style={fieldStyle}
                   />
                 </div>
