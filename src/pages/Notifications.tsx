@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '../api/client';
 import { useTheme } from '../context/ThemeContext';
 import { useI18n } from '../context/I18nContext';
 
 export const Notifications: React.FC = () => {
+  const navigate = useNavigate();
   const { colors } = useTheme();
   const { language, t } = useI18n();
   const [items, setItems] = useState<any[]>([]);
@@ -24,7 +26,27 @@ export const Notifications: React.FC = () => {
     load();
   }, [language]);
 
-  // Click a card -> mark it read (no navigation).
+  const getTargetRoute = (item: any): string | null => {
+    const type = String(item?.type || '').toLowerCase();
+    const data = item?.data || {};
+    if (data.vendorOrderId) return `/orders/${data.vendorOrderId}`;
+    if (data.orderId) return '/orders';
+    if (data.offerId || data.bulkOfferId) return `/negotiations/offers/${data.offerId || data.bulkOfferId}`;
+    if (data.rfqId || data.customProductionId) return `/negotiations/custom-production/${data.rfqId || data.customProductionId}`;
+    if (data.payoutId) return `/wallet/payouts/${data.payoutId}`;
+    if (data.productId) return `/products/${data.productId}`;
+    if (data.ticketId) return `/support/${data.ticketId}`;
+    if (data.disputeId) return `/support/disputes/${data.disputeId}`;
+    if (type.includes('order')) return '/orders';
+    if (type.includes('payout') || type.includes('wallet')) return '/wallet/payouts';
+    if (type.includes('product') || type.includes('stock')) return '/products';
+    if (type.includes('offer')) return '/negotiations/offers';
+    if (type.includes('custom') || type.includes('rfq') || type.includes('production')) return '/negotiations/custom-production';
+    if (type.includes('vendor_review')) return '/store';
+    return null;
+  };
+
+  // Click a card -> mark it read and open the related page when available.
   const openNotification = async (item: any) => {
     try {
       if (!item.isRead) {
@@ -36,6 +58,8 @@ export const Notifications: React.FC = () => {
     } catch {
       /* ignore */
     }
+    const target = getTargetRoute(item);
+    if (target) navigate(target);
   };
 
   return (
