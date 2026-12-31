@@ -3,7 +3,7 @@ import { useStore } from '../../hooks/useStore';
 import { useTheme } from '../../context/ThemeContext';
 import { useI18n } from '../../context/I18nContext';
 import { ImageUpload } from '../../components/common/ImageUpload';
-import { useLocationOptions } from '../../hooks/useLocationOptions';
+import { CountryCityFields } from '../../components/common/CountryCityFields';
 
 export const StoreProfile: React.FC = () => {
   const { vendor, loading, saving, updateVendor } = useStore();
@@ -25,7 +25,6 @@ export const StoreProfile: React.FC = () => {
     },
   });
 
-  const { countries, cities } = useLocationOptions(formData.address.country);
 
   useEffect(() => {
     if (vendor) {
@@ -69,16 +68,6 @@ export const StoreProfile: React.FC = () => {
     setFormData((prev) => ({ ...prev, contactPhone: numericPhone }));
   };
 
-  const handleCountryChange = (country: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      address: {
-        ...prev.address,
-        country,
-        city: '',
-      },
-    }));
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -249,7 +238,7 @@ export const StoreProfile: React.FC = () => {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-                <div>
+                <div style={{ gridColumn: '1 / -1' }}>
                   <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
                     {t('taxIdLabel', 'Tax ID')}
                   </label>
@@ -261,29 +250,10 @@ export const StoreProfile: React.FC = () => {
                     style={inputStyle}
                   />
                 </div>
-                <div>
-                  <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
-                    {t('cityLabel', 'City')}
-                  </label>
-                  <select
-                    name="address.city"
-                    value={formData.address.city}
-                    onChange={handleChange}
-                    style={inputStyle}
-                    disabled={!formData.address.country}
-                  >
-                    <option value="">{formData.address.country ? t('selectCity', 'Select city') : t('selectCountryFirst', 'Select country first')}</option>
-                    {cities.map((city) => (
-                      <option key={`${city.countryCode}-${city.stateCode}-${city.name}`} value={city.name}>
-                        {city.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '1rem' }}>
-                <div>
+                <div style={{ gridColumn: '1 / -1' }}>
                   <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
                     {t('addressLabel', 'Address')}
                   </label>
@@ -295,24 +265,17 @@ export const StoreProfile: React.FC = () => {
                     style={inputStyle}
                   />
                 </div>
-                <div>
-                  <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>
-                    {t('countryLabel', 'Country')}
-                  </label>
-                  <select
-                    name="address.country"
-                    value={formData.address.country}
-                    onChange={(e) => handleCountryChange(e.target.value)}
-                    style={inputStyle}
-                  >
-                    <option value="">{t('selectCountry', 'Select country')}</option>
-                    {countries.map((country) => (
-                      <option key={country.isoCode} value={country.name}>
-                        {country.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              </div>
+
+              <div style={{ marginTop: '1rem' }}>
+                <CountryCityFields
+                  layout="grid"
+                  country={formData.address.country}
+                  city={formData.address.city}
+                  onChange={({ country, city }) =>
+                    setFormData((prev) => ({ ...prev, address: { ...prev.address, country, city } }))
+                  }
+                />
               </div>
             </div>
 

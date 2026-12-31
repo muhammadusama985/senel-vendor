@@ -60,7 +60,7 @@ export const ProductForm: React.FC<ProductFormProps> = ({
     ...initialData,
   });
 
-  const { countries } = useLocationOptions(formData.country ?? '');
+  const { countries } = useLocationOptions(formData.country ?? '', false);
 
   const [uploading, setUploading] = useState(false);
   const [showRequestCategoryModal, setShowRequestCategoryModal] = useState(false);

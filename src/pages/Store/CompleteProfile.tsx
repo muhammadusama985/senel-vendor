@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { ImageUpload } from '../../components/common/ImageUpload';
 import api from '../../api/client';
 import toast from 'react-hot-toast';
-import { useLocationOptions } from '../../hooks/useLocationOptions';
+import { CountryCityFields } from '../../components/common/CountryCityFields';
 import { useI18n } from '../../context/I18nContext';
 
 interface BusinessDetails {
@@ -64,7 +64,6 @@ export const CompleteProfile: React.FC = () => {
     { type: 'tax_certificate', file: null, uploaded: false },
     { type: 'id_proof', file: null, uploaded: false },
   ]);
-  const { countries: allCountries, cities: availableCities } = useLocationOptions(businessData.country);
 
   useEffect(() => {
     if (vendor && vendor.status !== 'draft') {
@@ -77,13 +76,6 @@ export const CompleteProfile: React.FC = () => {
     setBusinessData((prev) => ({ ...prev, contactPhone: numericPhone }));
   };
 
-  const handleCountryChange = (country: string) => {
-    setBusinessData((prev) => ({
-      ...prev,
-      country,
-      city: '',
-    }));
-  };
 
   const handleLogoUpload = (file: File) => {
     setLogoFile(file);
@@ -431,38 +423,12 @@ export const CompleteProfile: React.FC = () => {
             />
           </div>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text, fontWeight: 'bold' }}>{t('countryLabel')}</label>
-            <select
-              value={businessData.country}
-              onChange={(e) => handleCountryChange(e.target.value)}
-              style={inputStyle}
-            >
-              <option value="">{t('selectCountry')}</option>
-              {allCountries.map((country) => (
-                <option key={country.isoCode} value={country.name}>
-                  {country.name}
-                </option>
-              ))}
-            </select>
-          </div>
+          <CountryCityFields
+            country={businessData.country}
+            city={businessData.city}
+            onChange={({ country, city }) => setBusinessData((prev) => ({ ...prev, country, city }))}
+          />
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text, fontWeight: 'bold' }}>{t('cityLabel')}</label>
-            <select
-              value={businessData.city}
-              onChange={(e) => setBusinessData({ ...businessData, city: e.target.value })}
-              style={inputStyle}
-              disabled={!businessData.country}
-            >
-              <option value="">{businessData.country ? t('selectCity') : t('selectCountryFirst')}</option>
-              {availableCities.map((city) => (
-                <option key={`${city.countryCode}-${city.stateCode}-${city.name}`} value={city.name}>
-                  {city.name}
-                </option>
-              ))}
-            </select>
-          </div>
 
           <div style={{ marginBottom: '1.5rem' }}>
             <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text, fontWeight: 'bold' }}>

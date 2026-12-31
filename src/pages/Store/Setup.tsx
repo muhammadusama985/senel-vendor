@@ -5,7 +5,7 @@ import { useAuthStore } from '../../store/authStore';
 import { ImageUpload } from '../../components/common/ImageUpload';
 import api from '../../api/client';
 import toast from 'react-hot-toast';
-import { useLocationOptions } from '../../hooks/useLocationOptions';
+import { CountryCityFields } from '../../components/common/CountryCityFields';
 import { useI18n } from '../../context/I18nContext';
 
 export const StoreSetup: React.FC = () => {
@@ -33,23 +33,12 @@ export const StoreSetup: React.FC = () => {
     { type: 'business_license', file: null },
     { type: 'tax_certificate', file: null },
   ]);
-  const { countries, cities } = useLocationOptions(profileData.address.country);
 
   const handlePhoneChange = (value: string) => {
     const numericPhone = value.replace(/\D/g, '');
     setProfileData((prev) => ({ ...prev, phone: numericPhone }));
   };
 
-  const handleCountryChange = (country: string) => {
-    setProfileData((prev) => ({
-      ...prev,
-      address: {
-        ...prev.address,
-        country,
-        city: '',
-      },
-    }));
-  };
 
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -217,44 +206,16 @@ export const StoreSetup: React.FC = () => {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1.5rem' }}>
-            <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>{t('cityLabel')}</label>
-              <select
-                value={profileData.address.city}
-                onChange={(e) =>
-                  setProfileData({
-                    ...profileData,
-                    address: { ...profileData.address, city: e.target.value },
-                  })
+            <div style={{ marginBottom: '1.5rem' }}>
+              <CountryCityFields
+                layout="grid"
+                country={profileData.address.country}
+                city={profileData.address.city}
+                onChange={({ country, city }) =>
+                  setProfileData((prev) => ({ ...prev, address: { ...prev.address, country, city } }))
                 }
-                style={inputStyle}
-                disabled={!profileData.address.country}
-              >
-                <option value="">{profileData.address.country ? t('selectCity') : t('selectCountryFirst')}</option>
-                {cities.map((city) => (
-                  <option key={`${city.countryCode}-${city.stateCode}-${city.name}`} value={city.name}>
-                    {city.name}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
-            <div>
-              <label style={{ display: 'block', marginBottom: '0.5rem', color: colors.text }}>{t('countryLabel')}</label>
-              <select
-                value={profileData.address.country}
-                onChange={(e) => handleCountryChange(e.target.value)}
-                style={inputStyle}
-              >
-                <option value="">{t('selectCountry')}</option>
-                {countries.map((country) => (
-                  <option key={country.isoCode} value={country.name}>
-                    {country.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
 
           <button
             type="submit"
