@@ -182,27 +182,20 @@ export const Header: React.FC<HeaderProps> = ({ toggleSidebar }) => {
         <BellIcon width={20} height={20} strokeWidth={2} />
         {unreadCount > 0 ? (
           <span
+            role="status"
             aria-label={`${unreadCount} unread`}
             style={{
               position: 'absolute',
               top: -4,
               right: -4,
-              minWidth: 18,
-              height: 18,
-              padding: '0 5px',
-              borderRadius: 9,
-              backgroundColor: '#ef4444',
-              color: '#ffffff',
-              fontSize: '0.7rem',
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              width: 11,
+              height: 11,
+              borderRadius: '50%',
+              backgroundColor: '#e53935',
+              display: 'block',
               boxShadow: '0 0 0 2px #fff',
             }}
-          >
-            {unreadCount > 99 ? '99+' : unreadCount}
-          </span>
+          />
         ) : null}
       </button>
 
